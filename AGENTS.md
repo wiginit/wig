@@ -49,6 +49,8 @@ exports/         # generated PDFs (gitignored)
 9. **Match the existing voice and structure.** Read `README.md` and
    `outline.md` before drafting. Preserve the author's wording unless asked to
    rewrite.
+10. **Bump the version when you develop the template.** If you change the CLI,
+    templates, or docs, update `version` in `package.json` in the same change.
 
 ## Before writing
 

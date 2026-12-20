@@ -18,7 +18,8 @@ your checkpoint history starts empty.
 
 > **Developing this template?** Use ordinary commit messages for code and docs —
 > `feat(...)`, `fix(...)`, `refactor(...)`, `docs(...)` — not `checkpoint: [n]`.
-> Checkpoint messages are for writing history.
+> Checkpoint messages are for writing history. When you change the CLI, templates,
+> or docs, bump `version` in `package.json` in the same change.
 
 **Recommended: download it.** On GitHub, choose *Code → Download ZIP*, extract
 the folder, and write there. You get all the files with no template history or
