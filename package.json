@@ -20,11 +20,7 @@
     "about": "node bin/checkpoint.js about",
     "about-projects": "node bin/checkpoint.js about-projects",
     "update": "node bin/checkpoint.js update",
-    "export": "node bin/checkpoint.js export",
-    "ai": "node bin/checkpoint.js ai",
-    "ai:label": "node bin/checkpoint.js ai label",
-    "ai:review": "node bin/checkpoint.js ai review",
-    "ai:draft": "node bin/checkpoint.js ai draft"
+    "export": "node bin/checkpoint.js export"
   },
   "engines": {
     "node": ">=18"

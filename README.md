@@ -2,8 +2,7 @@
 
 A writing repo where every commit is a readable checkpoint. Plain Markdown and
 plain git — plus a tiny zero-dependency CLI that adds labels, intent notes,
-word counts, safe snapshots of old drafts, optional AI assistance, and PDF
-export for finished work.
+word counts, safe snapshots of old drafts, and PDF export for finished work.
 
 No database, no server, no lock-in: `checkpoints.json`, `LOG.md`,
 `CHECKPOINTS.md`, and `ABOUT-PROJECTS.md` are the only extra files, and they
@@ -78,7 +77,6 @@ to `npm run save "..."`. Arguments pass straight through; put `--` before any
 npm run save "rough first section"
 npm run list my-essay
 npm run export my-essay -- --out dist/my-essay.pdf
-npm run ai:draft my-essay "A short essay about rivers" -- --words 600
 ```
 
 The same commands work directly as `node bin/checkpoint.js <command>`.
@@ -86,8 +84,8 @@ The same commands work directly as `node bin/checkpoint.js <command>`.
 | npm script | What it does |
 | --- | --- |
 | `npm run help` | Print the CLI usage summary. |
-| `npm run new <slug> ["Title"]` | Scaffold `projects/<slug>/` from `templates/project/`. |
 | `npm run save "<label>"` | Commit a checkpoint; uses notes from `LOG.md`. |
+| `npm run new <slug> ["Title"]` | Scaffold `projects/<slug>/` from `templates/project/`. |
 | `npm run list [slug]` | Table of checkpoints, optionally filtered to one project. |
 | `npm run show <id>` | Export that checkpoint's markdown to `.checkpoints/<id>/` without touching your working tree. |
 | `npm run diff <id>` | Word-count changes plus the git text diff since a checkpoint. |
@@ -96,10 +94,6 @@ The same commands work directly as `node bin/checkpoint.js <command>`.
 | `npm run about` | Refresh the project index in `ABOUT-PROJECTS.md`. |
 | `npm run update` | Check or apply updates from the WIG template remote. |
 | `npm run export <slug> [-- --out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
-| `npm run ai` | List the AI subcommands. |
-| `npm run ai:label` | Suggest a checkpoint label and Pending notes from the current diff. |
-| `npm run ai:review <file>` | Write an editorial review to `.ai/review/`. |
-| `npm run ai:draft <slug> "<premise>" [-- --words N]` | Write a draft to `.ai/draft/`. |
 
 `npm run checkpoint ...` is a general passthrough to the CLI if you need a
 subcommand that has no npm script of its own.
@@ -124,14 +118,13 @@ projects/<slug>/
   notes/         # research, fragments
   final/         # polished output (source for PDF export)
 templates/       # scaffold files used by `new`
-lib/             # CLI helpers, Markdown renderer, PDF and AI clients
+lib/             # CLI helpers, Markdown renderer, and PDF client
 bin/checkpoint.js
 package.json     # npm scripts for every command
 checkpoints.json # append-only checkpoint record
 CHECKPOINTS.md   # generated timeline (nice on GitHub)
 LOG.md           # Pending: next change · History: what each checkpoint changed
 ABOUT-PROJECTS.md # project index and cross-project guide
-.ai/             # AI suggestions (gitignored)
 exports/         # generated PDFs (gitignored)
 ```
 
@@ -151,34 +144,6 @@ npm run export my-essay
 npm run export my-essay -- --out dist/my-essay.pdf
 ```
 
-## AI assistance (optional)
-
-The `ai` commands talk to any OpenAI-compatible chat endpoint, using the
-built-in `fetch` — still zero npm dependencies. Configure with environment
-variables:
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `AI_API_KEY` | — | Required. `OPENAI_API_KEY` is also accepted. |
-| `AI_BASE_URL` | `https://api.openai.com/v1` | Endpoint root (any compatible provider). |
-| `AI_MODEL` | `gpt-4o-mini` | Default model; override per command with `--model`. |
-
-```bash
-npm run ai:review projects/my-essay/drafts/main.md
-npm run ai:draft my-essay "A short essay about rivers" -- --words 600
-npm run ai:label
-```
-
-**Safety model:** AI output is written only under `.ai/` (gitignored) and is
-never applied automatically. Read it, edit it, copy what you want into
-`drafts/`, then save a checkpoint. Because `.ai/` lives outside `projects/`, AI
-text never inflates your word counts or shows up in diffs until you choose to
-use it.
-
-`npm run ai:label` reads the current diff plus Pending notes and writes a
-suggested label and notes to `.ai/label.md`; copy them into `LOG.md` before
-saving.
-
 ## Word counts
 
 Word counts are approximate: fenced code blocks and inline code are ignored,
@@ -193,4 +158,4 @@ progress, not to be exact.
 - The CLI has no dependencies and works anywhere `git` and Node 18+ are
   available.
 - PDF export is the only feature that needs an external program (a Chromium
-  browser); the AI commands need an API key and network access.
+  browser).

@@ -25,7 +25,6 @@ CHECKPOINTS.md   # generated timeline — do not hand-edit
 ABOUT-PROJECTS.md # project index (index block auto-generated)
 templates/       # scaffolds used by `checkpoint new`
 bin/, lib/       # the checkpoint CLI
-.ai/             # AI suggestions (gitignored, never committed)
 exports/         # generated PDFs (gitignored)
 ```
 
@@ -50,9 +49,6 @@ exports/         # generated PDFs (gitignored)
 9. **Match the existing voice and structure.** Read `README.md` and
    `outline.md` before drafting. Preserve the author's wording unless asked to
    rewrite.
-10. **Treat `.ai/` as scratch space.** AI suggestions are never committed.
-    Read and edit them before moving prose into `drafts/`; never apply output
-    blindly and never copy it into `final/` without the author's approval.
 
 ## Before writing
 
@@ -86,8 +82,8 @@ exports/         # generated PDFs (gitignored)
 
 | Command | Purpose |
 | --- | --- |
-| `node bin/checkpoint.js new <slug> "Title"` | Scaffold a project. |
 | `node bin/checkpoint.js save "<label>"` | Commit a checkpoint (uses Pending notes). |
+| `node bin/checkpoint.js new <slug> "Title"` | Scaffold a project. |
 | `node bin/checkpoint.js list [slug]` | Checkpoint history. |
 | `node bin/checkpoint.js stats` | Word-count progress. |
 | `node bin/checkpoint.js show <id>` | Export an old draft to `.checkpoints/<id>/`. |
