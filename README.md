@@ -93,7 +93,7 @@ The same commands work directly as `node bin/checkpoint.js <command>`.
 | `npm run restore <id> <file>` | Copy one file from a checkpoint back into your working tree. |
 | `npm run stats` | Word-count progress across all checkpoints. |
 | `npm run about` | Refresh the project index in `ABOUT-PROJECTS.md`. |
-| `npm run update` | Check or apply updates from the WIG template remote. |
+| `npm run update` | Check or apply updates from the WIG template repo (`wiginit/wig`). |
 | `npm run export <slug> [-- --out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
 | `npm run stage "<name>"` | Save a local copy of current project Markdown to `.checkpoints/stages/<name>/`. |
 | `npm run stage:list` | List saved stages. |
@@ -152,6 +152,28 @@ ABOUT-PROJECTS.md # project index and cross-project guide
 .checkpoints/    # show and stage copies (gitignored)
 exports/         # generated PDFs (gitignored)
 ```
+
+## Updating the template
+
+`npm run update` compares your repo with the WIG template repository
+(`https://github.com/wiginit/wig.git`) by default. Your `origin` remote is
+not used, so a writer's own writing repo is never treated as the template.
+
+```bash
+npm run update                          # check what would change
+npm run update -- --apply               # apply the update
+npm run update -- --apply --no-backup   # skip the backup branch
+npm run update -- --remote <url>        # check another template instead
+```
+
+- It only updates system files: `bin/`, `lib/`, `templates/`, `README.md`,
+  `AGENTS.md`, `.gitignore`, `.gitattributes`, and merges `package.json`.
+- It never touches `projects/`, `LOG.md`, `checkpoints.json`, or
+  `CHECKPOINTS.md`.
+- `--apply` needs a clean working tree, makes a `wig-backup-<timestamp>`
+  branch, and leaves the changes staged for you to review and commit.
+- It treats the remote as up to date when the remote `package.json` version
+  is less than or equal to your local version.
 
 ## PDF export
 
