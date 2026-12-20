@@ -16,7 +16,7 @@ import {
 const TOOL_ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
 const TEMPLATE_DIR = path.join(TOOL_ROOT, 'templates', 'project');
 const IGNORED_ENTRIES = ['.checkpoints/', 'exports/', 'node_modules/'];
-const STAGES_DIR = path.join('.checkpoints', 'stages');
+const SNAPSHOTS_DIR = path.join('.checkpoints', 'snapshots');
 
 const HELP = [
   'write-in-git checkpoints',
@@ -32,10 +32,10 @@ const HELP = [
   '  npm run update                      check or apply WIG template updates',
   '  npm run about                       refresh ABOUT-PROJECTS.md project index',
   '  npm run export <slug> [-- --out f]  print projects/<slug>/final/ to PDF',
-  '  npm run stage "<name>"              save a copy of current project Markdown',
-  '  npm run stage:list                  list saved stages',
-  '  npm run stage:restore "<name>"      copy a stage back into projects/',
-  '  npm run stage:drop "<name>"         delete a saved stage',
+  '  npm run snapshot "<name>"           save a snapshot of current project Markdown',
+  '  npm run snapshot:list               list saved snapshots',
+  '  npm run snapshot:restore "<name>"   copy a snapshot back into projects/',
+  '  npm run snapshot:drop "<name>"      delete a saved snapshot',
   '',
   'The full CLI form works too: node bin/checkpoint.js <command> [args].',
   'Checkpoint ids are the numbers shown by "npm run list" (1, 2, 3, …).',
@@ -397,17 +397,17 @@ function cmdExport(args) {
   console.log(dim(`  ${result.title} · printed with ${path.basename(result.browser)}`));
 }
 
-function stageFolder(root, slug) {
-  return path.join(root, STAGES_DIR, slug);
+function snapshotFolder(root, slug) {
+  return path.join(root, SNAPSHOTS_DIR, slug);
 }
 
-function stageStamp(date) {
+function snapshotStamp(date) {
   const pad = (value) => String(value).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function listStages(root) {
-  const base = path.join(root, STAGES_DIR);
+function listSnapshots(root) {
+  const base = path.join(root, SNAPSHOTS_DIR);
   if (!fs.existsSync(base)) return [];
   return fs.readdirSync(base, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
@@ -415,24 +415,24 @@ function listStages(root) {
       const dir = path.join(base, entry.name);
       const files = projects.walkMarkdown(dir);
       const stat = fs.statSync(dir);
-      return { name: entry.name, files: files.length, date: stageStamp(stat.mtime) };
+      return { name: entry.name, files: files.length, date: snapshotStamp(stat.mtime) };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function stageSave(args) {
+function snapshotSave(args) {
   const name = args.join(' ').trim();
-  if (!name) throw new Error('Usage: checkpoint stage "<name>"');
+  if (!name) throw new Error('Usage: checkpoint snapshot "<name>"');
   const root = git.root();
   const slug = slugify(name);
-  const outDir = stageFolder(root, slug);
+  const outDir = snapshotFolder(root, slug);
   if (fs.existsSync(outDir)) {
-    throw new Error(`Stage "${slug}" already exists. Drop it first or pick another name.`);
+    throw new Error(`Snapshot "${slug}" already exists. Drop it first or pick another name.`);
   }
 
   const files = projects.walkMarkdown(path.join(root, 'projects'));
   if (!files.length) {
-    console.log(yellow('Nothing to stage — no Markdown files under projects/.'));
+    console.log(yellow('Nothing to snapshot — no Markdown files under projects/.'));
     return;
   }
 
@@ -442,68 +442,68 @@ function stageSave(args) {
     fs.copyFileSync(absolute, target);
   }
 
-  console.log(`${green('✓')} Staged current project files to .checkpoints/stages/${slug}/ (${files.length} file${files.length === 1 ? '' : 's'}).`);
-  console.log(dim(`  Your working files are unchanged. Restore with: npm run stage:restore "${slug}"`));
+  console.log(`${green('✓')} Saved snapshot "${slug}" to .checkpoints/snapshots/${slug}/ (${files.length} file${files.length === 1 ? '' : 's'}).`);
+  console.log(dim(`  Your working files are unchanged. Restore with: npm run snapshot:restore "${slug}"`));
 }
 
-function stageList() {
+function snapshotList() {
   const root = git.root();
-  const stages = listStages(root);
-  if (!stages.length) {
-    console.log(yellow('No stages yet.'));
+  const snapshots = listSnapshots(root);
+  if (!snapshots.length) {
+    console.log(yellow('No snapshots yet.'));
     return;
   }
-  const rows = stages.map((stage) => [stage.name, stage.date, String(stage.files)]);
-  console.log(table(['Stage', 'Saved', 'Files'], rows));
+  const rows = snapshots.map((snapshot) => [snapshot.name, snapshot.date, String(snapshot.files)]);
+  console.log(table(['Snapshot', 'Saved', 'Files'], rows));
 }
 
-function stageRestore(args) {
+function snapshotRestore(args) {
   const name = args.join(' ').trim();
-  if (!name) throw new Error('Usage: checkpoint stage restore "<name>"');
+  if (!name) throw new Error('Usage: checkpoint snapshot restore "<name>"');
   const root = git.root();
   const slug = slugify(name);
-  const dir = stageFolder(root, slug);
+  const dir = snapshotFolder(root, slug);
   if (!fs.existsSync(dir)) {
-    const available = listStages(root).map((stage) => stage.name);
-    throw new Error(`Stage "${slug}" not found.${available.length ? ` Available: ${available.join(', ')}` : ' No stages yet.'}`);
+    const available = listSnapshots(root).map((snapshot) => snapshot.name);
+    throw new Error(`Snapshot "${slug}" not found.${available.length ? ` Available: ${available.join(', ')}` : ' No snapshots yet.'}`);
   }
 
   const files = projects.walkMarkdown(dir);
-  if (!files.length) throw new Error(`Stage "${slug}" has no Markdown files.`);
+  if (!files.length) throw new Error(`Snapshot "${slug}" has no Markdown files.`);
   for (const absolute of files) {
     const target = path.join(root, path.relative(dir, absolute));
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(absolute, target);
   }
 
-  console.log(`${green('✓')} Restored stage "${slug}" — ${files.length} file${files.length === 1 ? '' : 's'} copied into projects/.`);
+  console.log(`${green('✓')} Restored snapshot "${slug}" — ${files.length} file${files.length === 1 ? '' : 's'} copied into projects/.`);
   console.log(dim('  Review it, then save a new checkpoint if you want to keep it.'));
 }
 
-function stageDrop(args) {
+function snapshotDrop(args) {
   const name = args.join(' ').trim();
-  if (!name) throw new Error('Usage: checkpoint stage drop "<name>"');
+  if (!name) throw new Error('Usage: checkpoint snapshot drop "<name>"');
   const root = git.root();
   const slug = slugify(name);
-  const dir = stageFolder(root, slug);
+  const dir = snapshotFolder(root, slug);
   if (!fs.existsSync(dir)) {
-    const available = listStages(root).map((stage) => stage.name);
-    throw new Error(`Stage "${slug}" not found.${available.length ? ` Available: ${available.join(', ')}` : ' No stages yet.'}`);
+    const available = listSnapshots(root).map((snapshot) => snapshot.name);
+    throw new Error(`Snapshot "${slug}" not found.${available.length ? ` Available: ${available.join(', ')}` : ' No snapshots yet.'}`);
   }
   fs.rmSync(dir, { recursive: true, force: true });
-  console.log(`${green('✓')} Dropped stage "${slug}".`);
+  console.log(`${green('✓')} Dropped snapshot "${slug}".`);
 }
 
-function cmdStage(args) {
+function cmdSnapshot(args) {
   const [subcommand, ...rest] = args;
   if (subcommand === 'list') {
-    stageList();
+    snapshotList();
   } else if (subcommand === 'restore') {
-    stageRestore(rest);
+    snapshotRestore(rest);
   } else if (subcommand === 'drop') {
-    stageDrop(rest);
+    snapshotDrop(rest);
   } else {
-    stageSave(args);
+    snapshotSave(args);
   }
 }
 
@@ -545,8 +545,8 @@ function main() {
       case 'export':
         cmdExport(args);
         break;
-      case 'stage':
-        cmdStage(args);
+      case 'snapshot':
+        cmdSnapshot(args);
         break;
       case undefined:
       case 'help':
