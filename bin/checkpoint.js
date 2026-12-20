@@ -16,6 +16,7 @@ import {
 const TOOL_ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
 const TEMPLATE_DIR = path.join(TOOL_ROOT, 'templates', 'project');
 const IGNORED_ENTRIES = ['.checkpoints/', 'exports/', 'node_modules/'];
+const STAGES_DIR = path.join('.checkpoints', 'stages');
 
 const HELP = [
   'write-in-git checkpoints',
@@ -31,6 +32,10 @@ const HELP = [
   '  npm run update                      check or apply WIG template updates',
   '  npm run about                       refresh ABOUT-PROJECTS.md project index',
   '  npm run export <slug> [-- --out f]  print projects/<slug>/final/ to PDF',
+  '  npm run stage "<name>"              save a copy of current project Markdown',
+  '  npm run stage:list                  list saved stages',
+  '  npm run stage:restore "<name>"      copy a stage back into projects/',
+  '  npm run stage:drop "<name>"         delete a saved stage',
   '',
   'The full CLI form works too: node bin/checkpoint.js <command> [args].',
   'Checkpoint ids are the numbers shown by "npm run list" (1, 2, 3, …).',
@@ -392,6 +397,116 @@ function cmdExport(args) {
   console.log(dim(`  ${result.title} · printed with ${path.basename(result.browser)}`));
 }
 
+function stageFolder(root, slug) {
+  return path.join(root, STAGES_DIR, slug);
+}
+
+function stageStamp(date) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function listStages(root) {
+  const base = path.join(root, STAGES_DIR);
+  if (!fs.existsSync(base)) return [];
+  return fs.readdirSync(base, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+    .map((entry) => {
+      const dir = path.join(base, entry.name);
+      const files = projects.walkMarkdown(dir);
+      const stat = fs.statSync(dir);
+      return { name: entry.name, files: files.length, date: stageStamp(stat.mtime) };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function stageSave(args) {
+  const name = args.join(' ').trim();
+  if (!name) throw new Error('Usage: checkpoint stage "<name>"');
+  const root = git.root();
+  const slug = slugify(name);
+  const outDir = stageFolder(root, slug);
+  if (fs.existsSync(outDir)) {
+    throw new Error(`Stage "${slug}" already exists. Drop it first or pick another name.`);
+  }
+
+  const files = projects.walkMarkdown(path.join(root, 'projects'));
+  if (!files.length) {
+    console.log(yellow('Nothing to stage — no Markdown files under projects/.'));
+    return;
+  }
+
+  for (const absolute of files) {
+    const target = path.join(outDir, path.relative(root, absolute));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(absolute, target);
+  }
+
+  console.log(`${green('✓')} Staged current project files to .checkpoints/stages/${slug}/ (${files.length} file${files.length === 1 ? '' : 's'}).`);
+  console.log(dim(`  Your working files are unchanged. Restore with: npm run stage:restore "${slug}"`));
+}
+
+function stageList() {
+  const root = git.root();
+  const stages = listStages(root);
+  if (!stages.length) {
+    console.log(yellow('No stages yet.'));
+    return;
+  }
+  const rows = stages.map((stage) => [stage.name, stage.date, String(stage.files)]);
+  console.log(table(['Stage', 'Saved', 'Files'], rows));
+}
+
+function stageRestore(args) {
+  const name = args.join(' ').trim();
+  if (!name) throw new Error('Usage: checkpoint stage restore "<name>"');
+  const root = git.root();
+  const slug = slugify(name);
+  const dir = stageFolder(root, slug);
+  if (!fs.existsSync(dir)) {
+    const available = listStages(root).map((stage) => stage.name);
+    throw new Error(`Stage "${slug}" not found.${available.length ? ` Available: ${available.join(', ')}` : ' No stages yet.'}`);
+  }
+
+  const files = projects.walkMarkdown(dir);
+  if (!files.length) throw new Error(`Stage "${slug}" has no Markdown files.`);
+  for (const absolute of files) {
+    const target = path.join(root, path.relative(dir, absolute));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(absolute, target);
+  }
+
+  console.log(`${green('✓')} Restored stage "${slug}" — ${files.length} file${files.length === 1 ? '' : 's'} copied into projects/.`);
+  console.log(dim('  Review it, then save a new checkpoint if you want to keep it.'));
+}
+
+function stageDrop(args) {
+  const name = args.join(' ').trim();
+  if (!name) throw new Error('Usage: checkpoint stage drop "<name>"');
+  const root = git.root();
+  const slug = slugify(name);
+  const dir = stageFolder(root, slug);
+  if (!fs.existsSync(dir)) {
+    const available = listStages(root).map((stage) => stage.name);
+    throw new Error(`Stage "${slug}" not found.${available.length ? ` Available: ${available.join(', ')}` : ' No stages yet.'}`);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log(`${green('✓')} Dropped stage "${slug}".`);
+}
+
+function cmdStage(args) {
+  const [subcommand, ...rest] = args;
+  if (subcommand === 'list') {
+    stageList();
+  } else if (subcommand === 'restore') {
+    stageRestore(rest);
+  } else if (subcommand === 'drop') {
+    stageDrop(rest);
+  } else {
+    stageSave(args);
+  }
+}
+
 function main() {
   const [command, ...args] = process.argv.slice(2);
 
@@ -429,6 +544,9 @@ function main() {
         break;
       case 'export':
         cmdExport(args);
+        break;
+      case 'stage':
+        cmdStage(args);
         break;
       case undefined:
       case 'help':

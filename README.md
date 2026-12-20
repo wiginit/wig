@@ -94,6 +94,10 @@ The same commands work directly as `node bin/checkpoint.js <command>`.
 | `npm run about` | Refresh the project index in `ABOUT-PROJECTS.md`. |
 | `npm run update` | Check or apply updates from the WIG template remote. |
 | `npm run export <slug> [-- --out <file>]` | Print every file in `projects/<slug>/final/` to a PDF. |
+| `npm run stage "<name>"` | Save a local copy of current project Markdown to `.checkpoints/stages/<name>/`. |
+| `npm run stage:list` | List saved stages. |
+| `npm run stage:restore "<name>"` | Copy a saved stage back into `projects/`. |
+| `npm run stage:drop "<name>"` | Delete a saved stage. |
 
 `npm run checkpoint ...` is a general passthrough to the CLI if you need a
 subcommand that has no npm script of its own.
@@ -107,6 +111,25 @@ Checkpoint ids are the `#1`, `#2`, … numbers shown by `npm run list` and
   (gitignored), so you can reread an old draft while keeping your current one.
 - `restore` overwrites a single working-tree file. Git still holds the
   overwritten version until your next commit, but `show` is safer for browsing.
+
+## Stages (saved copies before a checkpoint)
+
+A stage is a named local copy of your current `projects/**/*.md` files, saved
+under `.checkpoints/stages/<name>/` (gitignored). It is not a commit and it
+does not change your working files. Names are slugified: `"Before Rewrite"`
+becomes `before-rewrite`.
+
+```bash
+npm run stage "before big change"          # save a copy of current project Markdown
+npm run stage:list                         # list saved stages
+npm run stage:restore "before big change"  # copy it back into projects/
+npm run stage:drop "before big change"     # delete the copy
+```
+
+- `stage` refuses a name that already exists.
+- `stage:restore` overwrites the files in the stage. It does not delete files
+  you added after the stage.
+- Stages live in `.checkpoints/`, which is gitignored, so they are local only.
 
 ## Layout
 
@@ -125,6 +148,7 @@ checkpoints.json # append-only checkpoint record
 CHECKPOINTS.md   # generated timeline (nice on GitHub)
 LOG.md           # Pending: next change · History: what each checkpoint changed
 ABOUT-PROJECTS.md # project index and cross-project guide
+.checkpoints/    # show and stage copies (gitignored)
 exports/         # generated PDFs (gitignored)
 ```
 

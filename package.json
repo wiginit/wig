@@ -20,7 +20,11 @@
     "about": "node bin/checkpoint.js about",
     "about-projects": "node bin/checkpoint.js about-projects",
     "update": "node bin/checkpoint.js update",
-    "export": "node bin/checkpoint.js export"
+    "export": "node bin/checkpoint.js export",
+    "stage": "node bin/checkpoint.js stage",
+    "stage:list": "node bin/checkpoint.js stage list",
+    "stage:restore": "node bin/checkpoint.js stage restore",
+    "stage:drop": "node bin/checkpoint.js stage drop"
   },
   "engines": {
     "node": ">=18"
