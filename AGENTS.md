@@ -24,6 +24,7 @@ checkpoints.json # generated record — do not hand-edit
 CHECKPOINTS.md   # generated timeline — do not hand-edit
 ABOUT-PROJECTS.md # project index (index block auto-generated)
 templates/       # scaffolds used by `checkpoint new`
+tools/           # non-writing utilities/readers (not counted as prose)
 bin/, lib/       # the checkpoint CLI
 exports/         # generated PDFs (gitignored)
 ```
@@ -51,6 +52,11 @@ exports/         # generated PDFs (gitignored)
    rewrite.
 10. **Bump the version when you develop the template.** If you change the CLI,
     templates, or docs, update `version` in `package.json` in the same change.
+11. **Keep `tools/` separate from writing projects.** Do not treat `tools/` as
+    a writing project, and do not modify `tools/<tool-slug>/` during normal
+    writing tasks unless asked to update a tool. Place temporary tool inputs in
+    `tools/<tool-slug>/tmp/` (gitignored), and store any persistent notes or
+    extracted outputs in the relevant `projects/<slug>/notes/` directory.
 
 ## Before writing
 
@@ -60,6 +66,19 @@ exports/         # generated PDFs (gitignored)
 - One top-level `#` heading per file; leave blank lines around headings, lists,
   and fenced code blocks.
 - Do not insert meta-commentary ("as an AI…", "here is your draft") into prose.
+
+## Using tools
+
+When a task involves research, reading external exports, or running utilities,
+check `tools/` first:
+
+- Read `tools/README.md` to see which tools are available.
+- Read the relevant `tools/<tool-slug>/README.md` and its `guides/` before
+  using a tool or running its scripts.
+- Follow each tool's safety rules (e.g., never call remote endpoints
+  automatically unless asked, and never print or commit secrets like `api.txt`).
+- Put ephemeral inputs in `tools/<tool-slug>/tmp/` and save any kept outputs in
+  `projects/<slug>/notes/`.
 
 ## Checkpoint workflow
 

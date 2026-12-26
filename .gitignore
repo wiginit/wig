@@ -5,3 +5,14 @@ node_modules/
 
 # Generated PDFs from `checkpoint export`
 exports/
+
+# Temporary scratch inputs for tools/
+tools/*/tmp/*
+!tools/*/tmp/README.md
+
+# Tool secrets & Python cache
+tools/*/api.txt
+api.txt
+__pycache__/
+*.pyc
+temp/

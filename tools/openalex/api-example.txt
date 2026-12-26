@@ -1,0 +1,8 @@
+# OpenAlex API key template
+#
+# 1. Copy this file to: tools/openalex/api.txt  (gitignored — never commit it)
+# 2. Replace the placeholder line below with your real OpenAlex API key
+#    (Get a free key at: https://openalex.org/settings/api)
+# 3. Alternatively, set the OPENALEX_API_KEY environment variable instead.
+
+your-openalex-api-key-here

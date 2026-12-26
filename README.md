@@ -142,6 +142,11 @@ projects/<slug>/
   notes/         # research, fragments
   final/         # polished output (source for PDF export)
 templates/       # scaffold files used by `new`
+tools/           # non-writing utilities/readers (excluded from word counts)
+  <tool-slug>/
+    README.md    # tool overview and usage
+    guides/      # schemas, telemetry specs, source endpoints
+    tmp/         # ephemeral scratch inputs (contents gitignored)
 lib/             # CLI helpers, Markdown renderer, and PDF client
 bin/checkpoint.js
 package.json     # npm scripts for every command
@@ -166,8 +171,10 @@ npm run update -- --apply --no-backup   # skip the backup branch
 npm run update -- --remote <url>        # check another template instead
 ```
 
-- It only updates system files: `bin/`, `lib/`, `templates/`, `README.md`,
-  `AGENTS.md`, `.gitignore`, `.gitattributes`, and merges `package.json`.
+- It only updates system files: `bin/`, `lib/`, `templates/`, `tools/`,
+  `README.md`, `AGENTS.md`, `.gitignore`, `.gitattributes`, and merges
+  `package.json`. Custom `tools/<custom>/` folders not in the template are left
+  untouched on disk during `git checkout FETCH_HEAD -- tools`.
 - It never touches `projects/`, `LOG.md`, `checkpoints.json`, or
   `CHECKPOINTS.md`.
 - `--apply` needs a clean working tree, makes a `wig-backup-<timestamp>`
