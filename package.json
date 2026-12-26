@@ -1,6 +1,6 @@
 {
   "name": "write-in-git",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "A git-native writing repo where every commit is a readable checkpoint.",
   "type": "module",

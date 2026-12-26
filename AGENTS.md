@@ -77,8 +77,11 @@ check `tools/` first:
   using a tool or running its scripts.
 - Follow each tool's safety rules (e.g., never call remote endpoints
   automatically unless asked, and never print or commit secrets like `api.txt`).
-- Put ephemeral inputs in `tools/<tool-slug>/tmp/` and save any kept outputs in
-  `projects/<slug>/notes/`.
+- Exploratory tool use (e.g., OpenAlex research, brainstorming, quick lookups)
+  can happen before any project exists — do not scaffold `projects/<slug>/`
+  unless the user explicitly asks to create a project.
+- Put ephemeral working files in `tools/<tool-slug>/tmp/` and save any kept
+  outputs in `projects/<slug>/notes/`.
 
 ## Checkpoint workflow
 

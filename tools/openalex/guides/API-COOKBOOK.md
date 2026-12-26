@@ -1,6 +1,20 @@
 # OpenAlex API Cookbook
 
-Reference for querying OpenAlex efficiently and accurately from `tools/openalex/scripts/oa.mjs` or on-demand `curl` calls.
+Reference for querying OpenAlex efficiently and accurately from `tools/openalex/scripts/oa.mjs` or on-demand `curl` calls. See [WORKFLOWS.md](WORKFLOWS.md) for the User / AI / OpenAlex process, scenario playbooks, and readable output formats.
+
+---
+
+## 0. Quick Map: Workflow Move → Query Pattern
+
+| Move / Scenario | `oa.mjs` command | Cost Tier | Output Format |
+| --- | --- | --- | --- |
+| **Explore** (A, B) | `topics`, `trends --by year\|topic\|venue` | $0.10–$1.00 / 1k | Compact table + 1–2 line takeaway |
+| **Curate — classics / recent OA** (C, E, H) | `search --topic T... --year ... --oa --sort cites\|recent` | $0.10–$1.00 / 1k | Scan table (`tmp/`) + 3-line cards |
+| **Curate / Brainstorm — idea or draft text** (B, E, F) | `semantic "<idea or paragraph>" --oa --year ...` | $1.00 / 1k | Scan table + 3-line cards |
+| **Curate / Seed deep-dive** (C, D, H) | `snowball <W_ID> --dir forward\|backward\|related` | $0.10 / 1k *(backward: free seed + batch; first 100 refs only)* | Scan table + top picks |
+| **Verify / Reading companion / Quick lookup** (D, E, F, G, I) | `work <W_ID_or_DOI>` | **Free ($0.00)** | Metadata block + bullets *(full abstract on request)* |
+
+> **CLI coverage note:** `oa.mjs` does not currently wrap `--type review|article`, `title_and_abstract.search`, `primary_topic.subfield.id` / `field.id`, or `--sort` on `semantic` / `snowball --dir related`. Use raw `curl` with the verified patterns below only when you specifically need those filters, and never print the API key.
 
 ---
 
