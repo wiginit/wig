@@ -182,6 +182,18 @@ npm run update -- --remote <url>        # check another template instead
 - It treats the remote as up to date when the remote `package.json` version
   is less than or equal to your local version.
 
+`npm run update` downloads the template on every run, even the dry run. Git
+keeps that downloaded commit in `.git/FETCH_HEAD`. If the template adds a new
+folder that `update` does not copy, copy it yourself. Put the folder name in
+place of `<folder>`:
+
+```bash
+git checkout FETCH_HEAD -- <folder>
+
+# example: copy a new tools/ folder
+git checkout FETCH_HEAD -- tools
+```
+
 ## PDF export
 
 `export <slug>` renders every Markdown file in `projects/<slug>/final/` into a
